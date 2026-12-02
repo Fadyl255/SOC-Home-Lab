@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="900" height="470" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2937">Architecture du SOC Home Lab</text>
+  <text x="450" y="56" text-anchor="middle" font-size="13" fill="#6b7280">VMware Workstation · VMnet8 (NAT) · 192.168.99.0/24 · passerelle 192.168.99.2</text>
+
+  <!-- Splunk -->
+  <rect x="330" y="80" width="240" height="96" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+  <text x="450" y="108" text-anchor="middle" font-size="16" font-weight="600" fill="#831843">Ubuntu Server — SIEM</text>
+  <text x="450" y="130" text-anchor="middle" font-size="13" fill="#374151">Splunk Enterprise</text>
+  <text x="450" y="150" text-anchor="middle" font-size="13" fill="#374151">192.168.99.20</text>
+  <text x="450" y="168" text-anchor="middle" font-size="12" fill="#6b7280">Web :8000 · Réception :9997</text>
+
+  <!-- network bar -->
+  <line x1="90" y1="250" x2="810" y2="250" stroke="#9ca3af" stroke-width="3"/>
+  <text x="810" y="242" text-anchor="end" font-size="12" fill="#6b7280">VMnet8</text>
+  <line x1="450" y1="176" x2="450" y2="250" stroke="#9ca3af" stroke-width="3"/>
+
+  <!-- DC01 -->
+  <rect x="40" y="300" width="240" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="160" y="328" text-anchor="middle" font-size="16" font-weight="600" fill="#1e3a8a">DC01</text>
+  <text x="160" y="350" text-anchor="middle" font-size="13" fill="#374151">Windows Server 2022 · AD DS · DNS</text>
+  <text x="160" y="370" text-anchor="middle" font-size="13" fill="#374151">192.168.99.10 · domaine soc.lab</text>
+  <text x="160" y="392" text-anchor="middle" font-size="12" fill="#6b7280">Universal Forwarder</text>
+
+  <!-- Win10 -->
+  <rect x="330" y="300" width="240" height="110" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="450" y="328" text-anchor="middle" font-size="16" font-weight="600" fill="#064e3b">Windows 10</text>
+  <text x="450" y="350" text-anchor="middle" font-size="13" fill="#374151">DESKTOP-QA4NGFE</text>
+  <text x="450" y="370" text-anchor="middle" font-size="13" fill="#374151">DHCP · membre de soc.lab</text>
+  <text x="450" y="392" text-anchor="middle" font-size="12" fill="#6b7280">Universal Forwarder</text>
+
+  <!-- Kali -->
+  <rect x="620" y="300" width="240" height="110" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="740" y="328" text-anchor="middle" font-size="16" font-weight="600" fill="#4c1d95">Kali Linux</text>
+  <text x="740" y="350" text-anchor="middle" font-size="13" fill="#374151">192.168.99.133</text>
+  <text x="740" y="370" text-anchor="middle" font-size="13" fill="#374151">Machine de test · logs SSH</text>
+  <text x="740" y="392" text-anchor="middle" font-size="12" fill="#6b7280">Universal Forwarder</text>
+
+  <line x1="160" y1="250" x2="160" y2="300" stroke="#9ca3af" stroke-width="3"/>
+  <line x1="450" y1="250" x2="450" y2="300" stroke="#9ca3af" stroke-width="3"/>
+  <line x1="740" y1="250" x2="740" y2="300" stroke="#9ca3af" stroke-width="3"/>
+
+  <text x="450" y="448" text-anchor="middle" font-size="13" fill="#374151">Les trois machines envoient leurs journaux vers Splunk sur 192.168.99.20:9997</text>
+</svg>

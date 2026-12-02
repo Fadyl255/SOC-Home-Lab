@@ -1,70 +1,70 @@
-# SOC Home Lab
+# Construire un SOC Home Lab : Splunk, Active Directory et Kali Linux
 
-Laboratoire SOC local construit avec VMware, VirtualBox, Windows Server, Windows 10, Ubuntu Server, Kali Linux, Active Directory et Splunk Enterprise.
+Ce projet documente la construction, de A à Z, d'un laboratoire SOC local sous VMware Workstation. L'objectif : centraliser les journaux de plusieurs machines dans un SIEM, produire moi-même des événements suspects (échecs de connexion, verrouillage de compte, modification de groupe AD, échecs SSH) et vérifier comment ils apparaissent côté SOC dans Splunk.
 
-## Objectif
+Le laboratoire repose sur quatre machines virtuelles :
 
-Mettre en place un environnement réaliste permettant de centraliser les journaux, détecter des comportements suspects et documenter une investigation SOC.
+- **Un Ubuntu Server avec Splunk Enterprise**, la plateforme centrale de collecte et d'analyse des journaux (le SIEM).
+- **Un Windows Server 2022 (`DC01`)**, promu contrôleur de domaine : il fournit Active Directory, le DNS et le domaine `soc.lab`.
+- **Un poste Windows 10**, qui représente un utilisateur classique, joint au domaine et équipé du Splunk Universal Forwarder.
+- **Une machine Kali Linux**, utilisée comme machine de test et comme source de journaux Linux (SSH).
 
-## Architecture
+L'architecture générale du laboratoire :
 
-```text
-                         Réseau VMware VMnet8
-                              192.168.99.0/24
-                                      |
-       +------------------------------+------------------------------+
-       |                              |                              |
-  DC01 / AD DS                    Ubuntu Server                   Windows 10
-  192.168.99.10                   192.168.99.20                   DHCP
-  soc.lab                         Splunk Enterprise                DESKTOP-QA4NGFE
-       |                              |                              |
-       +---------- Universal Forwarders -----------------------------+
-                                      |
-                                Kali Linux
-                              192.168.99.133
-```
+![Schéma d'architecture du laboratoire](images/00-lab-architecture-diagram.svg)
 
-## Machines
+## Pourquoi ce projet
 
-| Machine | Rôle | Adresse | Technologies |
-|---|---|---:|---|
-| DC01 | Contrôleur de domaine, DNS, journaux AD | `192.168.99.10` | Windows Server 2022, AD DS |
-| Ubuntu Server | Serveur SIEM | `192.168.99.20` | Splunk Enterprise |
-| Windows 10 | Poste utilisateur | DHCP | Domaine `soc.lab`, Universal Forwarder |
-| Kali Linux | Machine de test et source Linux | `192.168.99.133` | Universal Forwarder, logs SSH |
+Lire de la documentation sur Active Directory ou la détection ne suffit pas : je voulais un environnement que j'ai construit moi-même, dans lequel je déclenche des événements réels et où je dois les retrouver dans Splunk, comme le ferait un analyste SOC. Ce dépôt est à la fois mon journal de construction et un guide pour toute personne qui veut monter un laboratoire similaire.
 
-## Domaine Active Directory
+## Organisation de la documentation
 
-- Domaine : `soc.lab`
-- Contrôleur : `DC01.soc.lab`
-- DNS : `192.168.99.10`
-- OU `Workstations` : contient `DESKTOP-QA4NGFE`
-- OU `SOC-Users` : contient le compte de test `soc.test`
-- Groupe de test : `SOC-Test-Group1`
+Chaque partie couvre une étape de la construction, dans l'ordre où je l'ai réalisée. Je recommande de les suivre dans l'ordre : chaque partie suppose que les précédentes sont en place.
 
-## Collecte Splunk
+1. **[Partie 1 — Configuration du réseau VMware](01-vmware-network-configuration.md)**
+   Préparer le réseau NAT VMnet8, repérer la plage DHCP et choisir des adresses statiques en dehors de cette plage.
 
-Splunk Enterprise est accessible sur :
+2. **[Partie 2 — Contrôleur de domaine et Active Directory](02-domain-controller-active-directory.md)**
+   Renommer le serveur en `DC01`, lui donner une IP fixe, installer AD DS et créer la forêt `soc.lab`.
 
-```text
-http://192.168.99.20:8000
-```
+3. **[Partie 3 — Installation de Splunk Enterprise sur Ubuntu](03-splunk-installation.md)**
+   IP statique sur Ubuntu, téléchargement du paquet `.deb`, transfert par `scp` et installation de Splunk.
 
-Les Universal Forwarders envoient les données vers :
+4. **[Partie 4 — Réception Splunk et Universal Forwarders](04-universal-forwarders.md)**
+   Ouvrir le port de réception `9997` et installer le Universal Forwarder sur les machines Windows.
 
-```text
-192.168.99.20:9997
-```
+5. **[Partie 5 — Vérification de l'ingestion des données](05-splunk-data-ingestion.md)**
+   Configurer `inputs.conf` et confirmer que DC01 et Windows 10 envoient bien leurs journaux.
 
-Sources Windows collectées :
+6. **[Partie 6 — Intégration de Kali Linux](06-kali-linux-integration.md)**
+   Remettre Kali sur le bon réseau, vérifier les VMware Tools et envoyer ses journaux vers Splunk.
 
-- `WinEventLog:Application`
-- `WinEventLog:Security`
-- `WinEventLog:System`
+7. **[Partie 7 — Stratégies d'audit et GPO](07-audit-policies-gpo.md)**
+   Activer l'audit des connexions, des comptes et des groupes, et définir la stratégie de verrouillage.
 
-Sources Kali :
+8. **[Partie 8 — Détections SPL et alertes](08-detections-and-alerts.md)**
+   Écrire les recherches SPL et créer les alertes Splunk.
 
-- événements SSH, notamment les échecs d’authentification.
+9. **[Partie 9 — Scénarios de test](09-test-scenarios.md)**
+   Déclencher volontairement les événements et vérifier qu'ils sont détectés.
+
+10. **[Partie 10 — Tableau de bord SOC](10-soc-dashboard.md)**
+    Le tableau de bord `SOC Overview` qui rassemble toutes les détections.
+
+11. **[Partie 11 — Exploitation et dépannage](11-operations-and-troubleshooting.md)**
+    Contrôles quotidiens, procédures de réponse et problèmes rencontrés.
+
+Toutes les recherches SPL sont également regroupées dans [`spl/searches.spl`](spl/searches.spl).
+
+## Environnement
+
+- **Hyperviseur :** VMware Workstation — réseau NAT VMnet8 `192.168.99.0/24`, passerelle `192.168.99.2`
+- **SIEM :** Splunk Enterprise 10.6.2.5 sur Ubuntu Server (`192.168.99.20`, web `:8000`, réception `:9997`)
+- **Contrôleur de domaine :** Windows Server 2022, AD DS + DNS (`DC01`, `192.168.99.10`)
+- **Domaine :** `soc.lab`, OU `Workstations` et `SOC-Users`, compte de test `soc.test`, groupe `SOC-Test-Group1`
+- **Poste utilisateur :** Windows 10 `DESKTOP-QA4NGFE` (DHCP, DNS `192.168.99.10`)
+- **Machine de test :** Kali Linux (`192.168.99.133`), journaux SSH
+- **Collecte :** Splunk Universal Forwarder 10.6.2.5 — `WinEventLog:Application`, `Security`, `System` + journaux Linux
 
 ## Détections réalisées
 
@@ -72,93 +72,13 @@ Sources Kali :
 |---|---|---|
 | Échecs de connexion Windows | Event ID `4625` | Validée |
 | Compte AD verrouillé | Event ID `4740` | Validée avec `soc.test` |
-| Ajout à un groupe AD | Event ID `4728` ou `4732` | Validée |
-| Suppression d’un groupe AD | Event ID `4729` ou `4733` | Validée |
+| Ajout à un groupe AD | Event ID `4728` / `4732` | Validée |
+| Retrait d'un groupe AD | Event ID `4729` / `4733` | Validée |
 | Connexion privilégiée | Event ID `4672` | Observée |
 | Échecs SSH Kali | Journaux SSH Linux | Alerte active |
 
-## Tableau de bord SOC
-
-Le tableau de bord `SOC Overview` contient notamment :
-
-- `Events by Host and Sourcetype`
-- `Windows Failed Logons`
-- `Locked Active Directory Accounts`
-- `Kali Failed SSH Logins`
-- `Events by Host`
-- `Events Over Time`
-- `Active Directory Group Changes`
-- `Active Directory Account Changes`
-- `Privileged Logons`
-
-## Alertes
-
-- `Brute Force - Windows Logon Failure`
-- `Active Directory Group Change`
-- `Privileged Logon Detected`
-- `kali - failed ssh log`
-
-Les alertes actuelles ajoutent les résultats aux alertes déclenchées Splunk. Les notifications e-mail ou webhook ne sont pas encore configurées.
-
-## Scénarios de test réalisés
-
-### Verrouillage d’un compte Active Directory
-
-1. Création du compte `soc.test`.
-2. Configuration du seuil de verrouillage à 5 tentatives.
-3. Cinq mots de passe incorrects saisis depuis Windows 10.
-4. Compte verrouillé par Active Directory.
-5. Événement `4740` reçu dans Splunk.
-6. Compte déverrouillé depuis DC01.
-
-### Modification d’un groupe AD
-
-1. Création de `SOC-Test-Group1`.
-2. Ajout de `soc.test` au groupe.
-3. Événement d’ajout reçu dans Splunk.
-4. Retrait de `soc.test`.
-5. Événement de suppression reçu dans Splunk.
-
-### Échec SSH Kali
-
-Les journaux d’échec SSH de Kali sont transmis à Splunk et l’alerte `kali - failed ssh log` est active.
-
-## Documentation détaillée
-
-- [Guide de reproduction](docs/setup-guide.md)
-- [Architecture réseau](docs/architecture.md)
-- [Active Directory](docs/active-directory.md)
-- [Splunk](docs/splunk.md)
-- [Détections SPL](docs/detections.md)
-- [Scénarios de test](docs/test-scenarios.md)
-- [Exploitation quotidienne](docs/operations.md)
-- [Dépannage](docs/troubleshooting.md)
-- [Preuves et captures](docs/evidence.md)
-- [Publication GitHub](docs/github-publishing.md)
-
-## Structure du dépôt
-
-```text
-.
-├── README.md
-├── docs/
-│   ├── architecture.md
-│   ├── active-directory.md
-│   ├── splunk.md
-│   ├── detections.md
-│   ├── test-scenarios.md
-│   └── hardening.md
-├── spl/
-│   ├── searches.spl
-│   └── alerts.spl
-└── evidence/
-    └── captures organised by topic
-```
-
-## Sécurité et publication
-
-Ne jamais publier : mots de passe, clés privées, tokens, adresses publiques sensibles, fichiers de licence ou exports contenant des données personnelles. Les identifiants utilisés dans le laboratoire doivent être remplacés par des exemples dans toute documentation publique.
-
 ## État du projet
 
-Le socle du laboratoire, la collecte Windows/Linux, les principales détections et les tests de validation sont opérationnels. La prochaine phase consiste à finaliser les fichiers SPL, le durcissement et la publication GitHub.
+Le socle du laboratoire, la collecte Windows/Linux, les principales détections et les tests de validation sont opérationnels. Prochaines étapes : ajouter Sysmon sur les postes Windows, configurer les notifications d'alertes (e-mail/webhook) et documenter des scénarios d'attaque depuis Kali.
+
+> **Sécurité :** aucun mot de passe, token, clé ou fichier de licence n'est publié dans ce dépôt. Les comptes visibles sont des comptes de test du laboratoire.
