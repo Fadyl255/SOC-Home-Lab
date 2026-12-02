@@ -1,0 +1,22 @@
+# Secrets and local exports
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.*
+.env
+
+# Virtual machines and large installers
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.iso
+*.msi
+*.deb
+*.tgz
+
+# Splunk runtime data
+var/
+etc/auth/
